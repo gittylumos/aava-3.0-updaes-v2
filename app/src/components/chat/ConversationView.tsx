@@ -6,7 +6,9 @@ import { Block } from './Blocks'
 import { RunStrip } from './RunStrip'
 import { ContextPane } from '../playground/ContextPane'
 import { IconFolder, IconRightPanel } from '../chrome/icons'
+import { ThemeToggle } from '../chrome/ThemeToggle'
 import { Tooltip } from '../chrome/Tooltip'
+import type { Theme } from '../../state/theme'
 import { prefersReducedMotion } from '../../state/timing'
 import type { BacklogDoc } from '../../prd/backlog'
 import type { InsightView } from '../../prd/insight'
@@ -18,6 +20,8 @@ import { agentProgress } from '../../prd/agentFlow'
 
 interface Props {
   state: AppState
+  theme: Theme
+  onToggleTheme: () => void
   chips: Chip[]
   /** Scenario run progress — rendered as the hanging dock (RunStrip), the same
       as the backlog flow. Null when there is no scenario. */
@@ -63,7 +67,7 @@ interface Props {
  * region of the shell now, so the twin had nothing left to do.
  */
 export function ConversationView({
-  state, chips, taskProgress, onOpenStep, preview, onChip, onAccept, onDismiss, onOpenFile, onOpenTab, onOpenArtifact, onOpenAgentArtifact, onOpenAgentDoc, onRecordAnswer, onRevise, revisingId, onReviseSend, onReviseCancel, onToast, composer, onToggleContext, onTogglePanel, onShowFiles, onShowGraph,
+  state, theme, onToggleTheme, chips, taskProgress, onOpenStep, preview, onChip, onAccept, onDismiss, onOpenFile, onOpenTab, onOpenArtifact, onOpenAgentArtifact, onOpenAgentDoc, onRecordAnswer, onRevise, revisingId, onReviseSend, onReviseCancel, onToast, composer, onToggleContext, onTogglePanel, onShowFiles, onShowGraph,
   changes = [], onApplyChanges, onDiscardChanges, onRemoveChange,
 }: Props) {
   const task = state.activeTaskId ? state.tasks.find((t) => t.id === state.activeTaskId) : null
@@ -171,6 +175,7 @@ export function ConversationView({
                 session files sit beside the way back into the workspace — the
                 same set the backlog flow's header carries. */}
             <div className="ml-auto flex items-center gap-1">
+              <ThemeToggle theme={theme} onToggle={onToggleTheme} />
               {taskProgress && (
                 <>
                   <EdgeToggle on={false} onClick={onShowGraph} label="Show execution activity">
@@ -216,6 +221,7 @@ export function ConversationView({
                 : object.kind === 'agent' ? 'Golden Artifact Catalog' : 'PRD_v2.4.docx'}
             </span>
             <div className="ml-auto flex items-center gap-1">
+              <ThemeToggle theme={theme} onToggle={onToggleTheme} />
               {/* The agentic process topology and session files. The lighter
                   insight run has neither; the structured triage report run does —
                   it runs a real agent pipeline and produces named-file assets.

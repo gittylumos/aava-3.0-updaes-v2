@@ -181,7 +181,8 @@ in work mode rather than dissolving, so the app never loses its "where am I".
 - **Home / New session**, **My Tasks**, **Search** (opens the search overlay).
 - **Recents & Pinned threads** — the thread list; pin toggles per thread.
 - **Account menu** — current profile, a **Switch profile** row (Deepak · Admin ↔
-  Raman · Product Manager), Settings, and a theme toggle. The popover is
+  Raman · Product Manager), Settings, and a theme toggle (the same switch every
+  screen's header carries, `chrome/ThemeToggle.tsx`). The popover is
   **portalled to `document.body`** so the panel's own overflow can't clip it when
   the nav is a rail.
 

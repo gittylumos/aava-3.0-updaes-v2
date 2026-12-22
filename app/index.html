@@ -7,6 +7,19 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Before any stylesheet loads, so a light-mode OS never flashes white. -->
     <meta name="color-scheme" content="dark" />
+    <!-- The saved theme, before first paint: the bundle and stylesheet both land
+         later, and a light choice would flash dark until they did. Mirrors
+         src/state/theme.ts (kept in step by theme.test.ts). -->
+    <script data-theme-init>
+      (function () {
+        var theme = 'dark'
+        try {
+          if (window.localStorage.getItem('aava-theme') === 'light') theme = 'light'
+        } catch (e) {}
+        document.documentElement.dataset.theme = theme
+        document.querySelector('meta[name="color-scheme"]').content = theme
+      })()
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="index, follow" />
 

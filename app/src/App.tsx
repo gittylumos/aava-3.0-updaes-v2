@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { IconMoon, IconSun } from './components/chrome/icons'
 import { NotificationBell } from './components/chrome/NotificationBell'
+import { ThemeToggle } from './components/chrome/ThemeToggle'
 import { Tooltip, TooltipProvider } from './components/chrome/Tooltip'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence } from 'motion/react'
 import { AmbientField } from './components/ambient/AmbientField'
 import { Sidebar } from './components/chrome/Sidebar'
 import { WorkspaceShell } from './components/layout/WorkspaceShell'
@@ -250,6 +250,10 @@ export default function App() {
         }
       : null
 
+  /* A task or object session draws its own header; home, My Tasks and a plain
+     chat do not, so the corner controls stand in for one there. */
+  const sessionHeader = inTask || inObject
+
   return (
     <TooltipProvider delayDuration={320} skipDelayDuration={140}>
       <AmbientField />
@@ -299,50 +303,28 @@ export default function App() {
           }
           main={
             <main className="relative min-h-0 flex-1 overflow-y-auto">
-              {/* Theme switch and notification bell — the home screen only.
-                  Inside a task the top-right corner belongs to the workspace,
-                  and an inbox is a standing invitation to leave the thing you
-                  just opened. The account menu keeps its own theme entry for
-                  the screens this corner does not appear on. */}
-              {j.state.arrangement === 'start' && (
+              {/* Theme switch and notification bell — the header corner of the
+                  screens that have no header bar of their own; a session's
+                  header carries the theme switch itself. The bell is home only:
+                  an inbox is a standing invitation to leave the thing you just
+                  opened. */}
+              {!sessionHeader && (
                 <div className="absolute right-4 top-4 z-[60] flex items-center gap-2">
-                  <Tooltip label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} side="bottom" align="end">
-                    <button
-                      type="button"
-                      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                      onClick={toggleTheme}
-                      className={CORNER_BTN}
-                      style={CORNER_STYLE}
-                    >
-                      {/* Contextual icon transition — sun/moon cross-fade with
-                          scale + blur rather than a hard swap. */}
-                      <span className="relative grid h-[15px] w-[15px] place-items-center">
-                        <AnimatePresence initial={false} mode="popLayout">
-                          <motion.span
-                            key={theme}
-                            className="absolute inset-0 grid place-items-center"
-                            initial={{ scale: 0.25, opacity: 0, filter: 'blur(4px)' }}
-                            animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }}
-                            exit={{ scale: 0.25, opacity: 0, filter: 'blur(4px)' }}
-                            transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
-                          >
-                            {theme === 'dark' ? <IconSun size={15} /> : <IconMoon size={15} />}
-                          </motion.span>
-                        </AnimatePresence>
-                      </span>
-                    </button>
-                  </Tooltip>
-                  <Tooltip label="Notifications" side="bottom" align="end">
-                    <button
-                      type="button"
-                      aria-label="Notifications"
-                      onClick={() => j.setOverlay(j.state.overlay === 'notifications' ? 'none' : 'notifications')}
-                      className={CORNER_BTN}
-                      style={CORNER_STYLE}
-                    >
-                      <NotificationBell count={j.unreadCount} />
-                    </button>
-                  </Tooltip>
+                  <ThemeToggle theme={theme} onToggle={toggleTheme} align="end"
+                    className={CORNER_BTN} style={CORNER_STYLE} />
+                  {j.state.arrangement === 'start' && (
+                    <Tooltip label="Notifications" side="bottom" align="end">
+                      <button
+                        type="button"
+                        aria-label="Notifications"
+                        onClick={() => j.setOverlay(j.state.overlay === 'notifications' ? 'none' : 'notifications')}
+                        className={CORNER_BTN}
+                        style={CORNER_STYLE}
+                      >
+                        <NotificationBell count={j.unreadCount} />
+                      </button>
+                    </Tooltip>
+                  )}
                 </div>
               )}
 
@@ -367,6 +349,8 @@ export default function App() {
                   <ConversationView
                     key="conversation"
                     state={j.state}
+                    theme={theme}
+                    onToggleTheme={toggleTheme}
                     chips={chips}
                     taskProgress={taskProgress}
                     onOpenStep={j.focusEvidence}

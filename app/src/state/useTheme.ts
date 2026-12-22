@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
+import { nextTheme, readTheme, writeTheme, type Theme } from './theme'
 
-export type Theme = 'dark' | 'light'
-
-const KEY = 'aava-theme'
+export type { Theme }
 
 /* The theme swap plays as a blur-fade crossfade: the old look dissolves into a
    soft blur as the new one resolves out of one, via the View Transition API.
@@ -12,32 +11,23 @@ const DUR = 460
 const BLUR = 14
 const EASE = 'ease-in-out'
 
-/** Dark is the product's own look and the default everywhere — the OS is not
- *  consulted. An explicit choice overrides it and persists. */
-function initial(): Theme {
-  if (typeof window === 'undefined') return 'dark'
-  const saved = window.localStorage.getItem(KEY)
-  return saved === 'light' ? 'light' : 'dark'
-}
-
 type ViewTransitionDoc = Document & {
   startViewTransition?: (cb: () => void) => { finished?: Promise<void> }
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<Theme>(initial)
+  const [theme, setTheme] = useState<Theme>(() => readTheme())
 
   useEffect(() => {
     // `color-scheme` rides along in tokens.css, keyed off the same attribute.
     document.documentElement.dataset.theme = theme
-    window.localStorage.setItem(KEY, theme)
   }, [theme])
 
   const toggle = useCallback(() => {
-    const next: Theme = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
+    const next = nextTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark')
     const apply = () => {
       document.documentElement.dataset.theme = next
-      window.localStorage.setItem(KEY, next)
+      writeTheme(next)
       setTheme(next)
     }
 

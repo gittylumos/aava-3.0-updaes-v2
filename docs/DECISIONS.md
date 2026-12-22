@@ -403,3 +403,23 @@ same `say` as the gate with the artifact emitted ahead of both.
 **Reference:** `docs/scenario-blueprint.md` §3.4 ("Ordering rule") has the
 worked correct/wrong example; commit `89c3b01` fixed all six beats that had
 drifted from it.
+
+### 2026-12-22 — The theme switch is in every screen's header, not just home's
+
+**Context:** the switch sat in the home screen's corner only; everywhere else it
+was an account-menu entry, on the reasoning that a session's top-right corner
+belongs to the workspace. That made a global setting look like a home setting.
+Separately, a saved light choice was applied only once React mounted, so every
+return visit opened with a flash of dark.
+
+**Decision:** one `ThemeToggle` appears in the header of every screen: the corner
+on home, My Tasks and a plain chat, the session header inside a task or object. The
+notification bell stays home-only; its reason (don't invite people out of the
+work they just opened) still holds. The saved choice is applied by a small inline
+script in each HTML page, before first paint.
+
+**If you're touching this:** a new screen or session header needs the toggle, and
+a new HTML entry page needs the inline script, plus a row in `theme.test.ts`.
+
+**Reference:** `src/components/chrome/ThemeToggle.tsx`, `src/state/theme.ts`,
+`src/state/theme.test.ts`, `index.html`, `interaction.html`.
